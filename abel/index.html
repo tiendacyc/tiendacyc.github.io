@@ -435,9 +435,10 @@ footer { color: var(--ink2); font-size: 12px; text-align: center; padding: 8px 0
     r.push("Llegaría aprox. el " + llegaAprox() + " (7 días hábiles)");
     return r.join("\n");
   }
+  var DIAS_LLEGA = 7;
   function llegaAprox() {
     var d = new Date(), n = 0, dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-    while (n < 7) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n++; }
+    while (n < DIAS_LLEGA) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n++; }
     return dias[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
   }
   function fechaCorta(a) { var f = String(a || "").split("-"); return f.length === 3 ? f[2] + "/" + f[1] : ""; }
