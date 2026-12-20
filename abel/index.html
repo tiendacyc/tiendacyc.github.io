@@ -232,7 +232,7 @@ footer { color: var(--ink2); font-size: 12px; text-align: center; padding: 8px 0
 </header>
 <main class="wrap">
   <div class="aviso abel-nav" id="abelNav" hidden>🎄 <b>Pedí hasta el 6/12</b> y lo retirás para Navidad.</div>
-  <p class="sub-abel">Perfumes importados por encargo · llega en 7 días hábiles · consultá en tu perfumería ABEL</p>
+  <p class="sub-abel">Perfumes importados por encargo · llega en 5 días hábiles · consultá en tu perfumería ABEL</p>
   <section class="ofertas navidad" id="navidad" hidden><h2>🎄 Regalos de Navidad</h2><p class="nav-txt">Pedilos <b>hasta el 12/12</b> y llegan para Navidad. Estos se pagan <b>completos al hacer el pedido</b>.</p><div class="ofila" id="navfila"></div><button class="nav-ver" type="button" data-rubro="__nav" id="navVer">Ver todos</button></section>
   <section class="ofertas" id="ofertas" hidden><h2>🔥 Más barato que en Mercado Libre</h2><div class="ofila" id="ofila"></div></section>
   <div class="fila-orden"><div class="cuenta" id="cuenta">Cargando…</div>
@@ -432,10 +432,10 @@ footer { color: var(--ink2); font-size: 12px; text-align: center; padding: 8px 0
     var tn = ls.reduce(function (s, l) { return s + (esNav(l.p) ? l.p.p * l.q : 0); }, 0), resto = total(ls) - tn, sena = tn + Math.ceil(resto / 2);
     if (!VIEJO && total(ls) > 0) r.push("Seña al pedir: " + pesos(sena) + " · al recibir: " + pesos(total(ls) - sena));
     if (tn > 0) r.push("🎄 Los regalos de Navidad se pagan completos al pedir (pedidos hasta el 12/12)");
-    r.push("Llegaría aprox. el " + llegaAprox() + " (7 días hábiles)");
+    r.push("Llegaría aprox. el " + llegaAprox() + " (5 días hábiles)");
     return r.join("\n");
   }
-  var DIAS_LLEGA = 7;
+  var DIAS_LLEGA = 5;
   function llegaAprox() {
     var d = new Date(), n = 0, dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
     while (n < DIAS_LLEGA) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n++; }
