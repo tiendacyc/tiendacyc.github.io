@@ -435,10 +435,15 @@ footer { color: var(--ink2); font-size: 12px; text-align: center; padding: 8px 0
     r.push("Llegaría aprox. el " + llegaAprox() + " (5 días hábiles)");
     return r.join("\n");
   }
+  var FERIADOS = "2026-12-25 2027-01-01 2027-02-08 2027-02-09 2027-03-24 2027-03-26 2027-04-02 2027-05-01 2027-05-25 2027-06-20 2027-06-21 2027-07-09 2027-08-16 2027-10-11 2027-11-20 2027-12-08 2027-12-25 2028-01-01".split(" ");
+  function esHabil(d) {
+    var dos = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getDay() !== 0 && d.getDay() !== 6 && FERIADOS.indexOf(d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate())) < 0;
+  }
   var DIAS_LLEGA = 5;
   function llegaAprox() {
     var d = new Date(), n = 0, dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-    while (n < DIAS_LLEGA) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n++; }
+    while (n < DIAS_LLEGA) { d.setDate(d.getDate() + 1); if (esHabil(d)) n++; }
     return dias[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
   }
   function fechaCorta(a) { var f = String(a || "").split("-"); return f.length === 3 ? f[2] + "/" + f[1] : ""; }
@@ -601,7 +606,14 @@ footer { color: var(--ink2); font-size: 12px; text-align: center; padding: 8px 0
       $("pie").textContent = "ABEL · precios actualizados el " + f[2] + "/" + f[1] + "/" + f[0] + (VIEJO ? " (a confirmar)" : ""); } }
     if (!PRODS.length) { $("cuenta").textContent = ""; grilla.innerHTML = '<div class="vacio" style="grid-column:1/-1">Estamos actualizando los precios. Volvé en un rato.</div>'; return; }
     abelFiltrosInit(); pintarChips(); pintar(); actualizarBarra();
-    var mH = /[#&]p=([0-9A-Za-z]{4,8})/.exec(location.hash || ""); if (mH && POR_ID[mH[1].toUpperCase()]) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} ver(mH[1].toUpperCase()); }
+    var mH = /[#&]p=([0-9A-Za-z]{4,8})/.exec(location.hash || ""), abrir = function (id) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} ver(id); };
+    if (mH && POR_ID[mH[1].toUpperCase()]) abrir(mH[1].toUpperCase());
+    var faltaL = mH && !POR_ID[mH[1].toUpperCase()] ? mH[1].toUpperCase() : "", faltaP = Object.keys(pedido).some(function (id) { return !POR_ID[id]; });
+    if (faltaL || faltaP) fetch("../ids_viejos.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (v) {
+      var cambio = false; Object.keys(pedido).forEach(function (id) { var a = !POR_ID[id] && v[id]; if (a && POR_ID[a]) { pedido[a] = Math.min(99, (pedido[a] || 0) + pedido[id]); delete pedido[id]; cambio = true; } });
+      if (cambio) { guardar("abelT_pedido", pedido); pintar(); actualizarBarra(); }
+      if (faltaL && v[faltaL] && POR_ID[v[faltaL]]) abrir(v[faltaL]);
+    }).catch(function () {});
   }).catch(function () {
     $("cuenta").textContent = "";
     grilla.innerHTML = '<div class="vacio" style="grid-column:1/-1">No pude cargar los productos. Probá de nuevo en un rato.</div>';
